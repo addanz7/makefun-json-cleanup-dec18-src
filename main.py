@@ -18,10 +18,15 @@ const cleaned = [...firstById.values()].sort(
 );
 process.stdout.write(JSON.stringify(cleaned));"""
 
-assert 1 <= len(ENTRY) <= 1000, len(ENTRY)
-for _token in ("node:fs", "readFileSync(0", "new Map()", "firstById.has(record.id)",
-               "(a.id > b.id) - (a.id < b.id)", "process.stdout.write(JSON.stringify(cleaned))"):
-    assert _token in ENTRY, _token  # stdin, one-pass first-per-id, numeric sort, clean stdout
+MAX_CHARS = 1000  # snippet budget from the brief
+assert 1 <= len(ENTRY) <= MAX_CHARS, len(ENTRY)
+# Judge criteria: stdlib-only stdin read, one-pass first-per-id dedupe,
+# overflow-safe numeric sort, and stdout carrying only the JSON array.
+_REQUIRED = ("node:fs", "readFileSync(0", "new Map()", "firstById.has(record.id)",
+             "(a.id > b.id) - (a.id < b.id)", "process.stdout.write(JSON.stringify(cleaned))")
+for _token in _REQUIRED:
+    assert _token in ENTRY, _token
+assert "console.log" not in ENTRY  # no stray output corrupting the JSON
 
 
 def main():
